@@ -77,3 +77,53 @@ $$;
 grant execute on function public.ps_cast_vote(text, text, text, text, text) to anon, authenticated;
 grant execute on function public.ps_results() to anon, authenticated;
 grant execute on function public.ps_admin_list() to authenticated;
+-- Pulso Santiago — migración v2: el voto exige sesión con Google.
+-- El correo y el user_id salen del JWT de la sesión (verificados por Google);
+-- ya no se acepta el voto anónimo con correo escrito a mano.
+
+alter table public.ps_votes add column if not exists user_id uuid unique;
+
+create or replace function public.ps_cast_vote_auth(p_nombre text, p_colonia text, p_partido text, p_aspirante text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_email text := lower(coalesce(auth.jwt() ->> 'email', ''));
+begin
+  if v_uid is null or v_email = '' then
+    return jsonb_build_object('ok', false, 'error', 'Inicia sesión con Google para votar.');
+  end if;
+  if coalesce(trim(p_nombre), '') = '' then
+    raise exception 'Falta el nombre';
+  end if;
+  if p_partido not in ('MORENA','PAN','PRI','PVEM','PT','MC','Otro','Aún no decido') then
+    raise exception 'Partido no válido';
+  end if;
+  if p_aspirante not in ('Alicia Maribel Villalón','Eduardo García Carrillo','Nazario Marroquín','Arturo Cavazos Leal','Otro','Aún no decido') then
+    raise exception 'Aspirante no válido';
+  end if;
+  insert into public.ps_votes(email, nombre, colonia, partido, aspirante, user_id)
+  values (v_email, trim(p_nombre), nullif(trim(coalesce(p_colonia,'')), ''), p_partido, p_aspirante, v_uid);
+  return jsonb_build_object('ok', true);
+exception when unique_violation then
+  return jsonb_build_object('ok', false, 'error', 'Esta cuenta ya registró su voto.');
+end;
+$$;
+
+create or replace function public.ps_has_voted()
+returns boolean
+language sql
+security definer
+set search_path = public
+as $$
+  select exists(select 1 from public.ps_votes where user_id = auth.uid());
+$$;
+
+grant execute on function public.ps_cast_vote_auth(text, text, text, text) to authenticated;
+grant execute on function public.ps_has_voted() to authenticated;
+
+-- Se retira la vía anónima anterior (correo sin verificar).
+drop function if exists public.ps_cast_vote(text, text, text, text, text);

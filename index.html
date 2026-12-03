@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Pulso Santiago — Sondeo ciudadano 2027</title>
-<meta name="description" content="Sondeo ciudadano de Santiago, Nuevo León, rumbo a la elección de alcaldía de 2027. Participa: un voto por correo.">
+<meta name="description" content="Sondeo ciudadano de Santiago, Nuevo León, rumbo a la elección de alcaldía de 2027. Participa: un voto por cuenta de Google.">
 <style>
   :root{ --navy:#0d2137; --navy2:#12314f; --gold:#c9a227; --gold2:#e6c65a; --bg:#f4f1e8; --card:#ffffff; --ink:#1c2733; --mut:#5b6b7a; --ok:#1e7d46; --err:#b3261e; }
   *{ box-sizing:border-box; margin:0; padding:0; }
@@ -64,16 +64,21 @@
 <main>
   <section class="card" id="intro">
     <h2>¿Cómo va Santiago rumbo a 2027?</h2>
-    <p class="nota">Este es un <b>sondeo ciudadano</b> hecho por vecinos de Santiago para conocer la opinión del municipio. No es una encuesta oficial ni tiene valor estadístico: es el pulso de la gente. Participar es gratis y toma un minuto: <b>un voto por correo electrónico</b>.</p>
+    <p class="nota">Este es un <b>sondeo ciudadano</b> hecho por vecinos de Santiago para conocer la opinión del municipio. No es una encuesta oficial ni tiene valor estadístico: es el pulso de la gente. Participar es gratis y toma un minuto: <b>un voto por cuenta de Google</b>.</p>
   </section>
 
   <section class="card" id="votar">
-    <div id="formWrap">
+    <div id="authWrap">
       <h2>Participa con tu voto</h2>
+      <p class="nota">Para que cada voto cuente una sola vez, pedimos entrar con tu cuenta de Google. Solo recibimos tu nombre y tu correo para verificar que eres tú; tu voto es tuyo y el registro de participación se guarda por separado del conteo.</p>
+      <button class="btn" id="btnGoogle">Entrar con Google para votar</button>
+      <div class="msg" id="msgAuth"></div>
+    </div>
+    <div id="formWrap" class="oculto">
+      <h2>Participa con tu voto</h2>
+      <p class="nota">Sesión iniciada como <b id="sesionCorreo"></b></p>
       <label class="flabel" for="nombre">Tu nombre</label>
       <input type="text" id="nombre" autocomplete="name" placeholder="Nombre y apellido">
-      <label class="flabel" for="correo">Tu correo electrónico</label>
-      <input type="email" id="correo" autocomplete="email" placeholder="tucorreo@ejemplo.com">
       <label class="flabel" for="colonia">Tu colonia o comunidad</label>
       <select id="colonia">
         <option value="">— Elige una opción —</option>
@@ -95,7 +100,8 @@
     </div>
     <div id="graciasWrap" class="gracias oculto">
       <div class="big">✅ ¡Gracias por participar!</div>
-      <p class="nota" style="margin-top:6px">Tu voto ya quedó registrado. Así va el pulso del municipio:</p>
+      <p class="nota" style="margin-top:6px">Tu voto ya quedó registrado con tu cuenta. Así va el pulso del municipio:</p>
+      <button class="btn sec" id="btnSalirVoto" style="max-width:260px;margin:14px auto 0">Cerrar sesión</button>
     </div>
   </section>
 
@@ -133,7 +139,7 @@
 </main>
 
 <footer>
-  <p><b>Aviso:</b> Pulso Santiago es un sondeo ciudadano independiente, sin afiliación con partidos políticos ni con el Instituto Estatal Electoral y de Participación Ciudadana de Nuevo León (IEEPCNL). Sus resultados reflejan únicamente la opinión de quienes deciden participar y no constituyen una encuesta con rigor estadístico. La elección de la alcaldía de Santiago será el <b>6 de junio de 2027</b>. Un voto por correo electrónico; el correo se usa solo para evitar votos repetidos.</p>
+  <p><b>Aviso:</b> Pulso Santiago es un sondeo ciudadano independiente, sin afiliación con partidos políticos ni con el Instituto Estatal Electoral y de Participación Ciudadana de Nuevo León (IEEPCNL). Sus resultados reflejan únicamente la opinión de quienes deciden participar y no constituyen una encuesta con rigor estadístico. La elección de la alcaldía de Santiago será el <b>6 de junio de 2027</b>. Un voto por cuenta de Google; el correo se usa solo para verificar la identidad y evitar votos repetidos.</p>
   <p style="margin-top:8px">Pulso Santiago · Un proyecto de XG Digital · Santiago, Nuevo León.</p>
 </footer>
 
@@ -174,32 +180,52 @@ async function cargarResultados(){
 }
 cargarResultados();
 
-function mostrarGracias(){
-  document.getElementById('formWrap').classList.add('oculto');
-  document.getElementById('graciasWrap').classList.remove('oculto');
+function mostrar(id){
+  ['authWrap','formWrap','graciasWrap'].forEach(x => document.getElementById(x).classList.toggle('oculto', x !== id));
 }
-if (localStorage.getItem('pulso-santiago-voto')) mostrarGracias();
+function mostrarGracias(){ mostrar('graciasWrap'); }
+
+async function estadoSesion(){
+  const { data } = await sb.auth.getSession();
+  if (!data.session){ mostrar('authWrap'); return; }
+  const u = data.session.user;
+  document.getElementById('sesionCorreo').textContent = u.email || '';
+  const nom = document.getElementById('nombre');
+  if (!nom.value) nom.value = (u.user_metadata && (u.user_metadata.full_name || u.user_metadata.name)) || '';
+  const { data: ya } = await sb.rpc('ps_has_voted');
+  if (ya) mostrarGracias(); else mostrar('formWrap');
+}
+sb.auth.onAuthStateChange(()=>{ estadoSesion(); });
+estadoSesion();
+
+document.getElementById('btnGoogle').addEventListener('click', async ()=>{
+  const msg = document.getElementById('msgAuth');
+  msg.className='msg'; msg.textContent='';
+  const { error } = await sb.auth.signInWithOAuth({ provider:'google', options:{ redirectTo: window.location.origin + window.location.pathname } });
+  if (error){ msg.className='msg err'; msg.textContent='No se pudo abrir el inicio de sesión con Google: ' + error.message; }
+});
+document.getElementById('btnSalirVoto').addEventListener('click', async ()=>{
+  await sb.auth.signOut();
+  mostrar('authWrap');
+});
 
 document.getElementById('btnVotar').addEventListener('click', async ()=>{
   const msg = document.getElementById('msgVoto');
   msg.className='msg'; msg.textContent='';
   const nombre = document.getElementById('nombre').value.trim();
-  const correo = document.getElementById('correo').value.trim();
   const colonia = document.getElementById('colonia').value;
   const partido = elegido('partido');
   const aspirante = elegido('aspirante');
   const falla = (t)=>{ msg.className='msg err'; msg.textContent=t; };
   if (!nombre) return falla('Escribe tu nombre.');
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo)) return falla('Escribe un correo válido: es tu llave para que tu voto cuente una sola vez.');
   if (!partido) return falla('Elige un partido (o «Aún no decido»).');
   if (!aspirante) return falla('Elige un aspirante (o «Aún no decido»).');
   const btn = document.getElementById('btnVotar');
   btn.disabled = true; btn.textContent = 'Enviando…';
-  const { data, error } = await sb.rpc('ps_cast_vote', { p_email: correo, p_nombre: nombre, p_colonia: colonia, p_partido: partido, p_aspirante: aspirante });
+  const { data, error } = await sb.rpc('ps_cast_vote_auth', { p_nombre: nombre, p_colonia: colonia, p_partido: partido, p_aspirante: aspirante });
   btn.disabled = false; btn.textContent = 'Enviar mi voto';
   if (error) return falla('No se pudo registrar tu voto: ' + error.message);
-  if (data && data.ok === false) return falla(data.error || 'Ese correo ya registró su voto.');
-  localStorage.setItem('pulso-santiago-voto', correo);
+  if (data && data.ok === false) return falla(data.error || 'Esta cuenta ya registró su voto.');
   mostrarGracias();
   await cargarResultados();
   document.getElementById('resultados').scrollIntoView({ behavior:'smooth' });
