@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pulso Santiago — Sondeo ciudadano 2027</title>
+<meta name="description" content="Sondeo ciudadano de Santiago, Nuevo León, rumbo a la elección de alcaldía de 2027. Participa: un voto por correo.">
+<style>
+  :root{ --navy:#0d2137; --navy2:#12314f; --gold:#c9a227; --gold2:#e6c65a; --bg:#f4f1e8; --card:#ffffff; --ink:#1c2733; --mut:#5b6b7a; --ok:#1e7d46; --err:#b3261e; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{ font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  header{ background:linear-gradient(160deg,var(--navy),var(--navy2)); color:#fff; padding:26px 18px 20px; text-align:center; border-bottom:4px solid var(--gold); }
+  header .bandera{ font-size:26px; letter-spacing:2px; }
+  header h1{ font-size:30px; letter-spacing:1px; margin-top:2px; }
+  header h1 span{ color:var(--gold2); }
+  header p{ color:#cfdae4; font-size:14px; margin-top:6px; }
+  main{ max-width:640px; margin:0 auto; padding:16px 14px 40px; }
+  .card{ background:var(--card); border-radius:14px; padding:18px 16px; margin-bottom:16px; box-shadow:0 2px 10px rgba(13,33,55,.08); }
+  .card h2{ font-size:19px; color:var(--navy); margin-bottom:8px; }
+  .card h3{ font-size:16px; color:var(--navy); margin:14px 0 8px; }
+  .nota{ font-size:13px; color:var(--mut); line-height:1.45; }
+  label.flabel{ display:block; font-size:13px; font-weight:600; color:var(--navy); margin:12px 0 5px; }
+  input[type=text], input[type=email], input[type=password], select{ width:100%; padding:11px 12px; border:1.5px solid #c8d2db; border-radius:9px; font-size:16px; background:#fff; }
+  input:focus, select:focus{ outline:none; border-color:var(--gold); }
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; }
+  .chip{ position:relative; }
+  .chip input{ position:absolute; opacity:0; pointer-events:none; }
+  .chip label{ display:inline-block; padding:9px 14px; border:1.5px solid #c8d2db; border-radius:999px; font-size:14px; font-weight:600; cursor:pointer; background:#fff; }
+  .chip input:checked + label{ background:var(--navy); color:#fff; border-color:var(--navy); }
+  .chip input:focus-visible + label{ outline:2px solid var(--gold); }
+  .btn{ display:block; width:100%; padding:14px; margin-top:18px; background:var(--gold); color:var(--navy); border:none; border-radius:10px; font-size:17px; font-weight:800; cursor:pointer; }
+  .btn:disabled{ opacity:.55; cursor:wait; }
+  .btn.sec{ background:var(--navy); color:#fff; font-size:15px; padding:11px; }
+  .msg{ margin-top:12px; padding:11px 12px; border-radius:9px; font-size:14px; display:none; }
+  .msg.ok{ display:block; background:#e5f4ec; color:var(--ok); border:1px solid #bfe3cf; }
+  .msg.err{ display:block; background:#fbeae9; color:var(--err); border:1px solid #f3c6c3; }
+  .total{ text-align:center; font-size:15px; color:var(--mut); margin-bottom:6px; }
+  .total b{ font-size:26px; color:var(--navy); display:block; }
+  .fila{ margin:9px 0; }
+  .fila .top{ display:flex; justify-content:space-between; font-size:14px; margin-bottom:3px; }
+  .fila .top b{ color:var(--navy); }
+  .barra{ height:12px; background:#e8e2d2; border-radius:6px; overflow:hidden; }
+  .barra i{ display:block; height:100%; background:linear-gradient(90deg,var(--gold),var(--gold2)); border-radius:6px; transition:width .6s; }
+  .barra.azul i{ background:linear-gradient(90deg,var(--navy),#2f5b84); }
+  table{ width:100%; border-collapse:collapse; font-size:13px; }
+  th, td{ text-align:left; padding:7px 6px; border-bottom:1px solid #e5e0d0; }
+  th{ color:var(--navy); }
+  .oculto{ display:none !important; }
+  footer{ max-width:640px; margin:0 auto; padding:0 16px 34px; font-size:12px; color:var(--mut); line-height:1.55; }
+  footer b{ color:var(--navy); }
+  .adminlink{ text-align:center; margin-top:4px; }
+  .adminlink a{ color:var(--mut); font-size:12px; }
+  .gracias{ text-align:center; padding:8px 0 2px; }
+  .gracias .big{ font-size:21px; font-weight:800; color:var(--ok); }
+</style>
+</head>
+<body>
+<header>
+  <div class="bandera">🗳️</div>
+  <h1>PULSO <span>SANTIAGO</span></h1>
+  <p>Sondeo ciudadano · Alcaldía de Santiago, Nuevo León · Elección 2027</p>
+</header>
+
+<main>
+  <section class="card" id="intro">
+    <h2>¿Cómo va Santiago rumbo a 2027?</h2>
+    <p class="nota">Este es un <b>sondeo ciudadano</b> hecho por vecinos de Santiago para conocer la opinión del municipio. No es una encuesta oficial ni tiene valor estadístico: es el pulso de la gente. Participar es gratis y toma un minuto: <b>un voto por correo electrónico</b>.</p>
+  </section>
+
+  <section class="card" id="votar">
+    <div id="formWrap">
+      <h2>Participa con tu voto</h2>
+      <label class="flabel" for="nombre">Tu nombre</label>
+      <input type="text" id="nombre" autocomplete="name" placeholder="Nombre y apellido">
+      <label class="flabel" for="correo">Tu correo electrónico</label>
+      <input type="email" id="correo" autocomplete="email" placeholder="tucorreo@ejemplo.com">
+      <label class="flabel" for="colonia">Tu colonia o comunidad</label>
+      <select id="colonia">
+        <option value="">— Elige una opción —</option>
+        <option>Centro</option><option>Los Cavazos</option><option>El Cercado</option>
+        <option>Cola de Caballo</option><option>Ciénega de González</option><option>Presa La Boca</option>
+        <option>San Javier</option><option>El Álamo</option><option>Laguna de Sánchez</option>
+        <option>Otra</option>
+      </select>
+
+      <h3>Si hoy fuera la elección, ¿por qué partido votarías?</h3>
+      <div class="chips" id="chipsPartido"></div>
+
+      <h3>¿Y qué aspirante te convence más?</h3>
+      <p class="nota" style="margin-bottom:8px">Son los perfiles que las encuestas han medido hasta ahora. <b>Todavía no hay candidatos oficiales</b>: los partidos definen a los suyos en diciembre de 2026 y el registro oficial es en marzo de 2027.</p>
+      <div class="chips" id="chipsAspirante"></div>
+
+      <button class="btn" id="btnVotar">Enviar mi voto</button>
+      <div class="msg" id="msgVoto"></div>
+    </div>
+    <div id="graciasWrap" class="gracias oculto">
+      <div class="big">✅ ¡Gracias por participar!</div>
+      <p class="nota" style="margin-top:6px">Tu voto ya quedó registrado. Así va el pulso del municipio:</p>
+    </div>
+  </section>
+
+  <section class="card" id="resultados">
+    <h2>Resultados en vivo</h2>
+    <div class="total"><b id="totalVotos">0</b> votos registrados</div>
+    <h3>Por partido</h3>
+    <div id="resPartido"></div>
+    <h3>Por aspirante</h3>
+    <div id="resAspirante"></div>
+    <p class="nota" style="margin-top:10px">Los resultados se actualizan solos con cada voto. El registro de quién participó se guarda por separado y no se publica.</p>
+  </section>
+
+  <section class="card oculto" id="admin">
+    <h2>Administración</h2>
+    <div id="adminLogin">
+      <label class="flabel" for="admCorreo">Correo</label>
+      <input type="email" id="admCorreo" autocomplete="username">
+      <label class="flabel" for="admPass">Contraseña</label>
+      <input type="password" id="admPass" autocomplete="current-password">
+      <button class="btn sec" id="btnLogin">Entrar</button>
+      <div class="msg" id="msgAdmin"></div>
+    </div>
+    <div id="adminPanel" class="oculto">
+      <p class="nota" id="adminResumen"></p>
+      <div style="overflow-x:auto; margin-top:8px">
+        <table><thead><tr><th>Nombre</th><th>Correo</th><th>Colonia</th><th>Fecha</th></tr></thead><tbody id="adminTabla"></tbody></table>
+      </div>
+      <button class="btn sec" id="btnCsv">⬇ Descargar registro (CSV)</button>
+      <button class="btn sec" id="btnSalir" style="background:#5b6b7a">Cerrar sesión</button>
+    </div>
+  </section>
+
+  <p class="adminlink"><a href="#admin" id="linkAdmin">Administración</a></p>
+</main>
+
+<footer>
+  <p><b>Aviso:</b> Pulso Santiago es un sondeo ciudadano independiente, sin afiliación con partidos políticos ni con el Instituto Estatal Electoral y de Participación Ciudadana de Nuevo León (IEEPCNL). Sus resultados reflejan únicamente la opinión de quienes deciden participar y no constituyen una encuesta con rigor estadístico. La elección de la alcaldía de Santiago será el <b>6 de junio de 2027</b>. Un voto por correo electrónico; el correo se usa solo para evitar votos repetidos.</p>
+  <p style="margin-top:8px">Pulso Santiago · Un proyecto de XG Digital · Santiago, Nuevo León.</p>
+</footer>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+const PARTIDOS = ['MORENA','PAN','PRI','PVEM','PT','MC','Otro','Aún no decido'];
+const ASPIRANTES = ['Alicia Maribel Villalón','Eduardo García Carrillo','Nazario Marroquín','Arturo Cavazos Leal','Otro','Aún no decido'];
+const sb = window.supabase.createClient(window.PULSO_CONFIG.SUPABASE_URL, window.PULSO_CONFIG.SUPABASE_ANON_KEY);
+
+function chips(id, lista, name){
+  const c = document.getElementById(id);
+  lista.forEach((v,i)=>{
+    const d = document.createElement('span'); d.className='chip';
+    d.innerHTML = '<input type="radio" name="'+name+'" id="'+name+i+'" value="'+v+'"><label for="'+name+i+'">'+v+'</label>';
+    c.appendChild(d);
+  });
+}
+chips('chipsPartido', PARTIDOS, 'partido');
+chips('chipsAspirante', ASPIRANTES, 'aspirante');
+
+function elegido(name){
+  const r = document.querySelector('input[name="'+name+'"]:checked');
+  return r ? r.value : '';
+}
+function barra(nombre, n, total, azul){
+  const pct = total ? Math.round(n*1000/total)/10 : 0;
+  return '<div class="fila"><div class="top"><span>'+nombre+'</span><span><b>'+pct+'%</b> · '+n+'</span></div>'+
+         '<div class="barra'+(azul?' azul':'')+'"><i style="width:'+pct+'%"></i></div></div>';
+}
+async function cargarResultados(){
+  const { data, error } = await sb.rpc('ps_results');
+  if (error || !data) return;
+  document.getElementById('totalVotos').textContent = data.total;
+  const ord = (obj, lista) => lista.map(k => [k, obj[k]||0]).sort((a,b)=>b[1]-a[1]);
+  document.getElementById('resPartido').innerHTML = ord(data.por_partido||{}, PARTIDOS).map(([k,v])=>barra(k,v,data.total,false)).join('');
+  document.getElementById('resAspirante').innerHTML = ord(data.por_aspirante||{}, ASPIRANTES).map(([k,v])=>barra(k,v,data.total,true)).join('');
+}
+cargarResultados();
+
+function mostrarGracias(){
+  document.getElementById('formWrap').classList.add('oculto');
+  document.getElementById('graciasWrap').classList.remove('oculto');
+}
+if (localStorage.getItem('pulso-santiago-voto')) mostrarGracias();
+
+document.getElementById('btnVotar').addEventListener('click', async ()=>{
+  const msg = document.getElementById('msgVoto');
+  msg.className='msg'; msg.textContent='';
+  const nombre = document.getElementById('nombre').value.trim();
+  const correo = document.getElementById('correo').value.trim();
+  const colonia = document.getElementById('colonia').value;
+  const partido = elegido('partido');
+  const aspirante = elegido('aspirante');
+  const falla = (t)=>{ msg.className='msg err'; msg.textContent=t; };
+  if (!nombre) return falla('Escribe tu nombre.');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo)) return falla('Escribe un correo válido: es tu llave para que tu voto cuente una sola vez.');
+  if (!partido) return falla('Elige un partido (o «Aún no decido»).');
+  if (!aspirante) return falla('Elige un aspirante (o «Aún no decido»).');
+  const btn = document.getElementById('btnVotar');
+  btn.disabled = true; btn.textContent = 'Enviando…';
+  const { data, error } = await sb.rpc('ps_cast_vote', { p_email: correo, p_nombre: nombre, p_colonia: colonia, p_partido: partido, p_aspirante: aspirante });
+  btn.disabled = false; btn.textContent = 'Enviar mi voto';
+  if (error) return falla('No se pudo registrar tu voto: ' + error.message);
+  if (data && data.ok === false) return falla(data.error || 'Ese correo ya registró su voto.');
+  localStorage.setItem('pulso-santiago-voto', correo);
+  mostrarGracias();
+  await cargarResultados();
+  document.getElementById('resultados').scrollIntoView({ behavior:'smooth' });
+});
+
+// ---------- Administración ----------
+let registro = [];
+function irAdmin(){ document.getElementById('admin').classList.remove('oculto'); document.getElementById('admin').scrollIntoView({ behavior:'smooth' }); }
+document.getElementById('linkAdmin').addEventListener('click', (e)=>{ e.preventDefault(); irAdmin(); });
+if (location.hash === '#admin') irAdmin();
+
+async function cargarRegistro(){
+  const { data, error } = await sb.rpc('ps_admin_list');
+  const msg = document.getElementById('msgAdmin');
+  if (error){ msg.className='msg err'; msg.textContent='No se pudo cargar el registro: ' + error.message; return; }
+  registro = data || [];
+  document.getElementById('adminLogin').classList.add('oculto');
+  document.getElementById('adminPanel').classList.remove('oculto');
+  document.getElementById('adminResumen').textContent = 'Participantes registrados: ' + registro.length + ' (este registro es privado y no muestra el voto de cada persona).';
+  document.getElementById('adminTabla').innerHTML = registro.map(r =>
+    '<tr><td>'+r.nombre+'</td><td>'+r.email+'</td><td>'+(r.colonia||'')+'</td><td>'+new Date(r.created_at).toLocaleString('es-MX')+'</td></tr>').join('');
+}
+document.getElementById('btnLogin').addEventListener('click', async ()=>{
+  const msg = document.getElementById('msgAdmin');
+  msg.className='msg'; msg.textContent='';
+  const email = document.getElementById('admCorreo').value.trim();
+  const password = document.getElementById('admPass').value;
+  const { error } = await sb.auth.signInWithPassword({ email, password });
+  if (error){ msg.className='msg err'; msg.textContent='No se pudo entrar: ' + error.message; return; }
+  cargarRegistro();
+});
+document.getElementById('btnSalir').addEventListener('click', async ()=>{
+  await sb.auth.signOut();
+  document.getElementById('adminPanel').classList.add('oculto');
+  document.getElementById('adminLogin').classList.remove('oculto');
+});
+document.getElementById('btnCsv').addEventListener('click', ()=>{
+  const filas = [['nombre','correo','colonia','fecha']].concat(registro.map(r => [r.nombre, r.email, r.colonia||'', new Date(r.created_at).toISOString()]));
+  const csv = filas.map(f => f.map(x => '"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff'+csv], { type:'text/csv' }));
+  a.download = 'pulso-santiago-registro.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+sb.auth.getSession().then(({ data })=>{ if (data.session && !document.getElementById('admin').classList.contains('oculto')) cargarRegistro(); });
+</script>
+</body>
+</html>
